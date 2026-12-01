@@ -1,0 +1,198 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="flujo-okr" name="Viaje de un dato">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Título -->
+        <mxCell id="titulo" value="&lt;b&gt;Viaje de un dato: «el Responsable de área carga el valor de marzo de un indicador»&lt;/b&gt;&lt;br&gt;SPA React → HTTPS → IIS (ASP.NET Core Module, in-process) → pipeline de middleware → controller → dominio → EF Core → SQL Server" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1500" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 1: Frontend ===== -->
+        <mxCell id="z1" value="1. FRONTEND (navegador)&lt;br&gt;React 19 + Vite, servido desde /app/" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="260" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="&lt;b&gt;1.1 Usuario&lt;/b&gt;&lt;br&gt;Escribe el valor en la grilla de Valores de la ficha del indicador" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="&lt;b&gt;1.2 Validación en el cliente&lt;/b&gt;&lt;br&gt;React Hook Form + Zod&lt;br&gt;&lt;i&gt;(usabilidad, NO seguridad: se puede saltear)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="240" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="&lt;b&gt;1.3 api/cliente.ts&lt;/b&gt;&lt;br&gt;fetch PUT /api/indicadores/{id}/medidas/{medidaId}/valores/2026/3&lt;br&gt;Authorization: Bearer &amp;lt;JWT&amp;gt;&lt;br&gt;Body JSON { valor }" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="350" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="&lt;b&gt;1.4 TLS del lado cliente&lt;/b&gt;&lt;br&gt;El navegador valida el certificado y cifra el pedido (HSTS lo obliga a usar https)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="60" y="490" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 2: Red ===== -->
+        <mxCell id="z2" value="2. RED (internet / red corporativa)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="330" y="80" width="200" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="&lt;b&gt;Túnel TLS&lt;/b&gt;&lt;br&gt;HTTPS :443&lt;br&gt;Confidencialidad + integridad + autenticación del servidor&lt;br&gt;&lt;br&gt;&lt;i&gt;Tramo protegido por HTTPS: navegador → IIS&lt;/i&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;direction=south;size=15;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="345" y="400" width="170" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 3: IIS ===== -->
+        <mxCell id="z3" value="3. SERVIDOR WINDOWS + IIS" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="560" y="80" width="280" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="i1" value="&lt;b&gt;3.1 HTTP.sys / IIS&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;AQUÍ TERMINA EL TLS&lt;/b&gt;&lt;/font&gt;&lt;br&gt;(certificado instalado en el binding https del sitio)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="470" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="i2" value="&lt;b&gt;3.2 ASP.NET Core Module (ANCM)&lt;/b&gt;&lt;br&gt;hostingModel = &lt;b&gt;inprocess&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="360" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="i3" value="&lt;b&gt;3.3 Proceso w3wp.exe&lt;/b&gt;&lt;br&gt;La app corre DENTRO del worker de IIS con IISHttpServer (no Kestrel).&lt;br&gt;El pedido pasa en memoria: &lt;b&gt;no hay tramo HTTP plano&lt;/b&gt; proxy → app.&lt;br&gt;RemoteIpAddress y Scheme=https llegan reales." style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="140" width="240" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 4: Pipeline ===== -->
+        <mxCell id="z4" value="4. PIPELINE DE MIDDLEWARE (Program.cs, en este orden)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="870" y="80" width="320" height="800" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="&lt;b&gt;0. Routing (implícito)&lt;/b&gt; resuelve el endpoint y su metadata ([Authorize], CORS, rate limit)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="120" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="&lt;b&gt;1. UseHsts&lt;/b&gt; (fuera de Development) agrega Strict-Transport-Security" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="890" y="185" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="&lt;b&gt;2. UseResponseCompression&lt;/b&gt; (Brotli/gzip) antes de todo lo que escribe el cuerpo" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="250" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="&lt;b&gt;3. UseExceptionHandler&lt;/b&gt; atrapa todo lo de abajo y devuelve ProblemDetails sin stack trace" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="315" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="&lt;b&gt;4. UseStatusCodePages&lt;/b&gt; cuerpo uniforme para 4xx/5xx vacíos" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="380" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="&lt;b&gt;5. UseHttpsRedirection&lt;/b&gt; un pedido http recibe 307 a https" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="890" y="445" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="&lt;b&gt;6. UseCors&lt;/b&gt; responde el preflight OPTIONS antes de auth y del rate limiter" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="510" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="&lt;b&gt;7. UseRateLimiter&lt;/b&gt; 10 pedidos/min por IP en /api/auth/* (partición por RemoteIpAddress)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="575" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="&lt;b&gt;8. UseAuthentication&lt;/b&gt; valida el JWT (firma, emisor, audiencia, vencimiento) y arma HttpContext.User" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="890" y="640" width="280" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="&lt;b&gt;9. UseAuthorization&lt;/b&gt; aplica la policy del endpoint (PuedeEditarIndicadores) → 401/403" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="890" y="710" width="280" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="&lt;b&gt;10. MapControllers().RequireAuthorization()&lt;/b&gt; ejecuta el endpoint (todo exige usuario salvo [AllowAnonymous])" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="780" width="280" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 5: Aplicación ===== -->
+        <mxCell id="z5" value="5. BACKEND (capas de la API)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="80" width="300" height="800" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;5.1 ValoresDeMedidaController (Okr.Api)&lt;/b&gt;&lt;br&gt;[Authorize(Policy = PuedeEditarIndicadores)]&lt;br&gt;+ autorización POR RECURSO: ¿el indicador es del área del usuario?&lt;br&gt;+ FluentValidation del body" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="780" width="260" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;5.2 ServicioDeValoresDeMedida (Okr.Application)&lt;/b&gt;&lt;br&gt;Caso de uso: valida ANTES de tocar la base" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="650" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;5.3 Reglas puras (Okr.Domain)&lt;/b&gt;&lt;br&gt;¿mes cerrado? → OKR_PERIODO_CERRADO&lt;br&gt;¿valor calculado o del tablero? → rechazo&lt;br&gt;decimal, nunca double" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="520" width="260" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="&lt;b&gt;5.4 EF Core 10 (Okr.Infrastructure)&lt;/b&gt;&lt;br&gt;DbContext.SaveChangesAsync&lt;br&gt;SQL &lt;b&gt;parametrizado&lt;/b&gt; (sin concatenar strings → sin SQL injection)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="380" width="260" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" value="&lt;b&gt;5.5 InterceptorDeAuditoria&lt;/b&gt;&lt;br&gt;Agrega a la misma transacción el HistorialCambio (usuario, fecha UTC, campo, antes, después)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="250" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Zona 6: Base de datos ===== -->
+        <mxCell id="z6" value="6. SQL SERVER" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="1550" y="80" width="260" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;Base de la aplicación&lt;/b&gt;&lt;br&gt;INSERT/UPDATE ValoresDeMedida&lt;br&gt;INSERT HistorialCambio&lt;br&gt;COMMIT" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="230" width="200" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="Protocolo TDS (puerto 1433).&lt;br&gt;Revisar &lt;b&gt;Encrypt=True&lt;/b&gt; y &lt;b&gt;TrustServerCertificate=False&lt;/b&gt; en la cadena de conexión: es otro tramo que debería ir cifrado.&lt;br&gt;Usuario de base con mínimo privilegio." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1570" y="400" width="220" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Flechas del viaje de ida ===== -->
+        <mxCell id="e1" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="f1" target="f2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="f2" target="f3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="f3" target="f4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="HTTPS" style="endArrow=block;html=1;strokeWidth=3;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="f4" target="r1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="HTTPS" style="endArrow=block;html=1;strokeWidth=3;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="r1" target="i1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="HTTP ya descifrado (en memoria)" style="endArrow=block;html=1;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="i1" target="i2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="i2" target="i3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="HttpContext" style="endArrow=block;html=1;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="i3" target="m0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p1" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m0" target="m1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p2" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m1" target="m2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p3" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m2" target="m3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p4" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m3" target="m4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p5" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m4" target="m5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p6" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m5" target="m6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p7" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m6" target="m7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p8" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m7" target="m8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p9" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m8" target="m9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p10" value="" style="endArrow=block;html=1;" edge="1" parent="1" source="m9" target="m10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="m10" target="a1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a1" target="a2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a2" target="a3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a3" target="a4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a4" target="a5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" value="TDS" style="endArrow=block;html=1;strokeWidth=2;fontStyle=1;" edge="1" parent="1" source="a5" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Rechazos -->
+        <mxCell id="x1" value="401 sin token válido&lt;br&gt;403 sin permiso / otra área&lt;br&gt;400 validación / 409 mes cerrado&lt;br&gt;429 demasiados intentos" style="shape=note;whiteSpace=wrap;html=1;size=12;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1550" y="680" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="x1e" value="corta el pipeline" style="endArrow=block;html=1;dashed=1;strokeColor=#b85450;fontSize=10;" edge="1" parent="1" source="a1" target="x1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Vuelta -->
+        <mxCell id="v1" value="&lt;b&gt;VUELTA:&lt;/b&gt; 200 OK con el valor guardado y el resultado recalculado (JSON comprimido) → sube por el pipeline en orden inverso → IIS lo cifra con TLS → navegador → TanStack Query invalida y refresca la ficha" style="endArrow=block;html=1;dashed=1;strokeWidth=2;strokeColor=#6c8ebf;fontSize=11;align=left;" edge="1" parent="1" source="d1" target="f1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1820" y="295" />
+              <mxPoint x="1840" y="295" />
+              <mxPoint x="1840" y="905" />
+              <mxPoint x="20" y="905" />
+              <mxPoint x="20" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===== Escenario alternativo: proxy + Kestrel ===== -->
+        <mxCell id="alt" value="ESCENARIO ALTERNATIVO (no es el de este proyecto): TLS terminado en un proxy inverso y Kestrel detrás" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#b85450;dashed=1;fontStyle=1;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="950" width="1770" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="&lt;b&gt;Navegador&lt;/b&gt;&lt;br&gt;IP pública 203.0.113.7" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1010" width="170" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="&lt;b&gt;Proxy inverso&lt;/b&gt;&lt;br&gt;Nginx / IIS out-of-process / Azure App Service&lt;br&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;termina el TLS&lt;/b&gt;&lt;/font&gt;&lt;br&gt;agrega X-Forwarded-For / -Proto / -Host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="380" y="995" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="&lt;b&gt;Kestrel&lt;/b&gt; (escucha http://10.0.0.5:5000)&lt;br&gt;sin ForwardedHeaders ve:&lt;br&gt;Scheme = http&lt;br&gt;RemoteIpAddress = IP del proxy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="840" y="995" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="&lt;b&gt;UseForwardedHeaders&lt;/b&gt; (PRIMER middleware)&lt;br&gt;Si el pedido viene de un KnownProxy / KnownIPNetwork: reescribe Scheme = https y RemoteIpAddress = 203.0.113.7. Si no, ignora los encabezados." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="995" width="290" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="Resto del pipeline&lt;br&gt;(HSTS, HttpsRedirection, rate limiter, auth...)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="1010" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="be1" value="HTTPS" style="endArrow=block;html=1;strokeWidth=3;strokeColor=#82b366;fontStyle=1;" edge="1" parent="1" source="b1" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="be2" value="HTTP PLANO" style="endArrow=block;html=1;strokeWidth=3;strokeColor=#b85450;dashed=1;fontStyle=1;fontColor=#b85450;" edge="1" parent="1" source="b2" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="be3" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="b3" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="be4" value="" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="b4" target="b5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rk" value="&lt;b&gt;Riesgos del tramo en HTTP plano&lt;/b&gt;&lt;br&gt;• Quien esté en esa red lee el JWT, las contraseñas del login y los datos (sniffing) o los modifica (MITM).&lt;br&gt;• Si Kestrel es alcanzable sin pasar por el proxy, cualquiera puede mandarle X-Forwarded-For falsos.&lt;br&gt;• Sin ForwardedHeaders: bucle de redirección a https, HSTS que nunca se envía, URLs y cookies generadas como http,&lt;br&gt;&amp;nbsp;&amp;nbsp;y el rate limiter por IP ve a TODOS los usuarios como una sola IP (la del proxy); la auditoría pierde la IP real." style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=8;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1130" width="900" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="mt" value="&lt;b&gt;Mitigaciones&lt;/b&gt;&lt;br&gt;• Re-cifrar el tramo interno (TLS también proxy → Kestrel) o que Kestrel escuche solo en localhost / red aislada con firewall.&lt;br&gt;• ForwardedHeaders con KnownProxies / KnownIPNetworks explícitos y ForwardLimit = 1.&lt;br&gt;• Nunca confiar en X-Forwarded-* de cualquier origen." style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=8;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="1130" width="780" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
