@@ -112,11 +112,6 @@ Pipeline real de la aplicación:
 - `UseForwardedHeaders` en cualquier lugar que no sea el principio (ver punto 3): los middleware anteriores ven la IP y
   el esquema del proxy, no los del cliente.
 
-*Observación extra:* la compresión está activa también sobre HTTPS. En teoría eso abre la puerta a ataques del tipo
-**BREACH** cuando una misma respuesta mezcla un secreto con texto que controla el atacante. Acá el riesgo es bajo
-(API JSON con token en un header, sin secretos reflejados junto a entradas del usuario), pero conviene tenerlo en
-cuenta.
-
 ---
 
 ## 2. Dónde está la protección HTTPS y dónde termina el TLS
