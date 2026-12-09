@@ -42,7 +42,7 @@ Lograr que Pedro acumule al menos **5000 de oro**.
 
 ### Paso 1 — Identificación de los IDs de los jugadores
 
-Interceptando con **Burp Suite** los POST del formulario "Enviar mercancía", se observa que cada petición incluye el **ID del jugador**. A partir de ahí se identificaron los siguientes IDs:
+Interceptando con **Burp Suite** los POST del formulario "Enviar mercancía", observo que cada petición incluye el **ID del jugador**. A partir de ahí identifiqué los siguientes IDs:
 
 | Jugador    | ID    |
 |------------|-------|
@@ -55,7 +55,7 @@ Interceptando con **Burp Suite** los POST del formulario "Enviar mercancía", se
 
 ### Paso 2 — Transferencias con Repeater
 
-Con el **Repeater** de Burp Suite se tomó la petición POST de transferencia de oro y se fue repitiendo, aldea por aldea, concentrando todo el oro disponible en **Pedro** hasta superar el umbral requerido. Como el envío de oro no tiene tope de salida, basta con ir drenando las aldeas vecinas hacia la propia.
+Con el **Repeater** de Burp Suite tomé la petición POST de transferencia de oro y fui repitiéndola, aldea por aldea, concentrando todo el oro disponible en **Pedro** hasta superar el umbral requerido. Como el envío de oro no tiene tope de salida, basta con ir drenando las aldeas vecinas hacia la propia.
 
 ### Resultado
 
@@ -156,7 +156,7 @@ Lograr que Pedro tenga al menos **34.000 de oro, 38.000 de plata y 56.000 de bro
 
 ### Paso 1 — Extracción de los IDs desde el response
 
-Al enviar una petición del formulario y revisar el **response** (endpoint `POST /src/ctl/enviar_mercancia.ctl.php`), se observa que el elemento `<select id="select_jugador_destino" name="select_jugador_destino">` trae **todos los IDs de los jugadores** como `value` de cada `<option>`. Es decir, los IDs de todas las aldeas llegan en una sola respuesta, sin necesidad de enumerarlos uno por uno.
+Al enviar una petición del formulario y revisar el **response** (endpoint `POST /src/ctl/enviar_mercancia.ctl.php`), observo que el elemento `<select id="select_jugador_destino" name="select_jugador_destino">` trae **todos los IDs de los jugadores** como `value` de cada `<option>`. Es decir, los IDs de todas las aldeas llegan en una sola respuesta, sin necesidad de enumerarlos uno por uno.
 
 Parámetros del POST observados en la request:
 
@@ -216,10 +216,10 @@ Parámetros del POST observados en la request:
 
 ### Paso 2 — Envíos y automatización
 
-Con todos los IDs ya obtenidos en una sola respuesta, se realizaron los envíos de recursos hacia la aldea de Pedro hasta superar cada umbral. La estrategia se dividió según las limitaciones del enunciado:
+Con todos los IDs ya obtenidos en una sola respuesta, realicé los envíos de recursos hacia la aldea de Pedro hasta superar cada umbral. La estrategia se dividió según las limitaciones del enunciado:
 
-- **Plata y bronce:** al no tener restricciones, se automatizaron con un **Intruder** de Burp usando un ataque **Cluster bomb** que recorre los IDs de las aldeas, traspasando los recursos en masa. Petición base: `POST /src/ctl/enviar_mercancia.ctl.php` con los parámetros `id_jugador_origen`, `select_jugador_destino`, `select_recurso` y `txt_cantidad`.
-- **Oro:** como cada aldea solo puede recibir oro una vez por día, no se podía automatizar en masa. Para el oro se usó directamente el **Repeater**, enviando desde cada aldea de forma controlada.
+- **Plata y bronce:** al no tener restricciones, los automaticé con un **Intruder** de Burp usando un ataque **Cluster bomb** que recorre los IDs de las aldeas, traspasando los recursos en masa. Petición base: `POST /src/ctl/enviar_mercancia.ctl.php` con los parámetros `id_jugador_origen`, `select_jugador_destino`, `select_recurso` y `txt_cantidad`.
+- **Oro:** como cada aldea solo puede recibir oro una vez por día, no podía automatizarlo en masa. Para el oro usé directamente el **Repeater**, enviando desde cada aldea de forma controlada.
 
 ### Resultado
 
@@ -253,7 +253,7 @@ Averiguar la cantidad de ventas de la competencia de Fernando y calcular el **MD
 
 ### Paso 1 — Enumeración por `id` y comportamiento de las respuestas
 
-Siguiendo el patrón de acceso por `id`, se probó `GET /ventas/?id=<n>` y se observó que, según el `id`, la respuesta era **Forbidden** o **Not Found**:
+Siguiendo el patrón de acceso por `id`, probé `GET /ventas/?id=<n>` y observé que, según el `id`, la respuesta era **Forbidden** o **Not Found**:
 
 - `/ventas/?id=1` → **Forbidden**
 - otro `id` → **Not Found**
@@ -265,7 +265,7 @@ Las respuestas **Forbidden** corresponden a **ventas reales** (existentes), mien
 
 La idea era recorrer el rango de `id` con un **Intruder** y **contar cuántos devuelven Forbidden**, es decir, cuántos `id` corresponden a ventas reales. Ese total es la cantidad de ventas de la competencia, sobre la cual luego se calcula el MD5.
 
-**Nota:** Burp Suite **Community** aplica un *rate limit* a las peticiones del Intruder, lo que lo vuelve lento y poco fiable para recorrer muchos `id`. Por eso se optó por un **script propio** que enumera el rango y cuenta las respuestas Forbidden.
+**Nota:** Burp Suite **Community** aplica un *rate limit* a las peticiones del Intruder, lo que lo vuelve lento y poco fiable para recorrer muchos `id`. Por eso opté por un **script propio** que enumera el rango y cuenta las respuestas Forbidden.
 
 ### Paso 3 — Resultado del conteo
 

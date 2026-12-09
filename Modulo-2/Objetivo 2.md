@@ -110,12 +110,12 @@ El controlador sufre de **IDOR (Insecure Direct Object Reference)** en todos sus
 
 ## 2. Código del controlador corregido (con el Bonus incluido)
 
-Para cerrar estas brechas, aplicamos cuatro cambios clave en el controlador:
+Para cerrar estas brechas, apliqué cuatro cambios clave en el controlador:
 
-1. **Sacar la identidad del token:** Dejamos de pedir el `userId` en la URL y lo leemos directamente desde los *claims* del token de autenticación (`ClaimTypes.NameIdentifier`), que viene firmado y no puede ser alterado por el usuario.
-2. **Filtrar directo en la base de datos:** En lugar de traer la orden a memoria y después preguntar con un `if` si es del usuario, metemos la condición (`o.UserId == userId`) dentro del `.Where()` de Entity Framework.
+1. **Sacar la identidad del token:** Dejé de pedir el `userId` en la URL y lo leo directamente desde los *claims* del token de autenticación (`ClaimTypes.NameIdentifier`), que viene firmado y no puede ser alterado por el usuario.
+2. **Filtrar directo en la base de datos:** En lugar de traer la orden a memoria y después preguntar con un `if` si es del usuario, meto la condición (`o.UserId == userId`) dentro del `.Where()` de Entity Framework.
 3. **Limpiar el listado:** El endpoint `GET /api/orders` ya no recibe parámetros; devuelve únicamente las órdenes de quien hace la consulta.
-4. **Registrar intentos sospechosos (Bonus):** Si alguien intenta ver o borrar una orden que no aparece entre las suyas, hacemos un chequeo rápido para ver si el ID existía bajo otro dueño y dejamos una advertencia en los logs.
+4. **Registrar intentos sospechosos (Bonus):** Si alguien intenta ver o borrar una orden que no aparece entre las suyas, hago un chequeo rápido para ver si el ID existía bajo otro dueño y dejo una advertencia en los logs.
 
 ```csharp
 using System.Security.Claims;
@@ -235,13 +235,13 @@ Siempre conviene responder con **`404 Not Found`**.
 
 ### ¿Por qué?
 
-Si devolvemos un `403 Forbidden` cuando la orden es de otra persona y un `404 Not Found` cuando el número de orden no existe, le estamos dando pistas gratis al atacante. Con esa diferencia, alguien que esté probando IDs al azar puede saber perfectamente qué órdenes existen en el sistema y cuáles no (enumeración de recursos), e incluso deducir cuántas ventas tiene la plataforma.
+Si devuelvo un `403 Forbidden` cuando la orden es de otra persona y un `404 Not Found` cuando el número de orden no existe, le estoy dando pistas gratis al atacante. Con esa diferencia, alguien que esté probando IDs al azar puede saber perfectamente qué órdenes existen en el sistema y cuáles no (enumeración de recursos), e incluso deducir cuántas ventas tiene la plataforma.
 
-Al devolver `404 Not Found` en ambos casos, no revelamos nada: para ese usuario, si no tiene permiso para ver la orden, directamente no existe.
+Al devolver `404 Not Found` en ambos casos, no revelo nada: para ese usuario, si no tiene permiso para ver la orden, directamente no existe.
 
 ---
 
 ## 4. Sobre el log de seguridad (`ILogger`)
 
-- **Cómo funciona:** Cuando la consulta filtrada devuelve `null`, lanzamos un `AnyAsync` para chequear únicamente si ese `id` existe en la tabla. De esta forma, si alguien se equivocó tipeando un número inexistente no llenamos el log de ruido, pero si está probando IDs reales de otros clientes, disparamos una alerta (`LogWarning`).
-- **Cuidado de la privacidad:** En el mensaje del log guardamos solo los identificadores técnicos (`UserId`, `OrderId` y el verbo HTTP). Nunca volcamos la dirección de envío, el monto de la compra ni el token de sesión, cumpliendo con las buenas prácticas de no exponer datos sensibles en los archivos de registro.
+- **Cómo funciona:** Cuando la consulta filtrada devuelve `null`, lanzo un `AnyAsync` para chequear únicamente si ese `id` existe en la tabla. De esta forma, si alguien se equivocó tipeando un número inexistente no lleno el log de ruido, pero si está probando IDs reales de otros clientes, disparo una alerta (`LogWarning`).
+- **Cuidado de la privacidad:** En el mensaje del log guardo solo los identificadores técnicos (`UserId`, `OrderId` y el verbo HTTP). Nunca vuelco la dirección de envío, el monto de la compra ni el token de sesión, cumpliendo con las buenas prácticas de no exponer datos sensibles en los archivos de registro.

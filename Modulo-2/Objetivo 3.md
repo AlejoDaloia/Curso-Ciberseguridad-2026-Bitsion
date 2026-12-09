@@ -96,22 +96,22 @@ public class DocumentsController : ControllerBase
 
 # Resolución: Autorización Basada en Recursos (`IAuthorizationService`)
 
-## ¿Por qué hacemos esto?
+## ¿Por qué hago esto?
 
-Cuando los permisos de un sistema van más allá de un simple *"este registro es mío"*, llenar cada controlador de `if` y validaciones repetidas es una receta para el desastre: tarde o temprano nos olvidamos de un chequeo en algún endpoint y dejamos abierta una vulnerabilidad IDOR.
+Cuando los permisos de un sistema van más allá de un simple *"este registro es mío"*, llenar cada controlador de `if` y validaciones repetidas es una receta para el desastre: tarde o temprano me olvido de un chequeo en algún endpoint y dejo abierta una vulnerabilidad IDOR.
 
-Con `IAuthorizationService` y un `AuthorizationHandler` personalizado, sacamos toda esa lógica de los controladores y la centralizamos en un solo lugar. De esta forma, si mañana cambia una regla de negocio (por ejemplo, permitir que alguien con quien compartimos un archivo también pueda editarlo), tocamos una sola clase y todo el proyecto queda actualizado.
+Con `IAuthorizationService` y un `AuthorizationHandler` personalizado, saco toda esa lógica de los controladores y la centralizo en un solo lugar. De esta forma, si mañana cambia una regla de negocio (por ejemplo, permitir que alguien con quien comparto un archivo también pueda editarlo), toco una sola clase y todo el proyecto queda actualizado.
 
 ---
 
 ## 1. Implementación de `DocumentAuthorizationHandler`
 
-En este manejador definimos exactamente quién puede hacer qué sobre un documento:
+En este manejador defino exactamente quién puede hacer qué sobre un documento:
 
 - **El dueño (`OwnerId`):** Tiene vía libre para leer, editar y eliminar.
 - **Usuarios invitados (`SharedWithUserIds`):** Solo pueden leer el documento.
 - **Rol `"Auditor"`:** Puede leer cualquier documento del sistema, pero jamás modificarlo ni borrarlo.
-- **El resto:** Si no cumple ninguna de estas condiciones, no llamamos a `context.Succeed(requirement)` y ASP.NET Core rechaza el acceso automáticamente.
+- **El resto:** Si no cumple ninguna de estas condiciones, no llamo a `context.Succeed(requirement)` y ASP.NET Core rechaza el acceso automáticamente.
 
 ```csharp
 using System.Security.Claims;
@@ -167,11 +167,11 @@ public class DocumentAuthorizationHandler
 
 ## 2. Controlador `DocumentsController` completo
 
-En el controlador seguimos siempre el mismo patrón limpio y seguro:
+En el controlador sigo siempre el mismo patrón limpio y seguro:
 
-1. Buscamos el documento en la base de datos. Si no existe, devolvemos `404 Not Found`.
-2. Le pasamos el documento y la operación que queremos hacer (`Read`, `Update` o `Delete`) a `_authz.AuthorizeAsync(...)`.
-3. Si la autorización falla, también devolvemos `404 Not Found` para evitar que alguien pueda ir probando IDs y descubriendo qué documentos privados existen en el sistema.
+1. Busco el documento en la base de datos. Si no existe, devuelvo `404 Not Found`.
+2. Le paso el documento y la operación que quiero hacer (`Read`, `Update` o `Delete`) a `_authz.AuthorizeAsync(...)`.
+3. Si la autorización falla, también devuelvo `404 Not Found` para evitar que alguien pueda ir probando IDs y descubriendo qué documentos privados existen en el sistema.
 
 ```csharp
 using Microsoft.AspNetCore.Authorization;
@@ -246,4 +246,4 @@ public record UpdateDocumentDto(string Title, string Content);
 ## 3. Detalles a tener en cuenta
 
 - **Registro en `Program.cs`:** Como el handler no depende de `AppDbContext` directamente (recibe el `Document` ya cargado por parámetro), también podrías registrarlo como `AddSingleton` en lugar de `AddScoped` para ahorrar memoria en cada petición, aunque `AddScoped` funciona perfectamente.
-- **Comportamiento del Auditor:** Fijate que en el handler primero validamos si es dueño y después si es lectura. Si un usuario tiene el rol `"Auditor"` pero además es el dueño de su propio documento, el primer bloque (`resource.OwnerId == userId`) le permite editarlo y borrarlo normalmente, mientras que sobre los documentos ajenos solo podrá leerlos.
+- **Comportamiento del Auditor:** Fijate que en el handler primero valido si es dueño y después si es lectura. Si un usuario tiene el rol `"Auditor"` pero además es el dueño de su propio documento, el primer bloque (`resource.OwnerId == userId`) le permite editarlo y borrarlo normalmente, mientras que sobre los documentos ajenos solo podrá leerlos.
